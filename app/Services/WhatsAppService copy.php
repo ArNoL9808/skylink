@@ -11,8 +11,6 @@ class WhatsAppService
     
     public function __construct()
     {
-        /* $sid = "AC71bd5e2708fe801fbdb692ee59f5ec65";
-        $token = "d1fa075b06e10f5fffb532977ab992c2"; */
 
         $sid = new Client(env('TWILIO_SID'), env('TWILIO_AUTH_TOKEN'));
         $token = env('TWILIO_WHATSAPP_FROM');
