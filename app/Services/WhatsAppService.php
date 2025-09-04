@@ -11,7 +11,7 @@ class WhatsAppService
     
     public function __construct()
     {
-        // Lo ideal es cargar desde .env 
+        // Lo ideal es cargar desde .env
         $sid   = env('TWILIO_SID', 'AC71bd5e2708fe801fbdb692ee59f5ec65');
         $token = env('TWILIO_AUTH_TOKEN', 'd1fa075b06e10f5fffb532977ab992c2');
         $from = env('TWILIO_WHATSAPP_FROM', 'whatsapp:+14155238886'); // Sandbox de Twilio
