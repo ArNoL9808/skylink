@@ -26,11 +26,13 @@ Route::prefix('users')->group(function () {
         Route::post('/create', 'create');  // Método 'create' en UserController
         Route::get('/edit/{uuid}', 'edit');  // Método 'edit' con parámetro UUID
         Route::post('/update/{uuid}', 'update');  // Método 'update' con parámetro UUID
-        Route::delete('/delete/{id}', 'delete');  // Método 'delete' con parámetro ID
+        Route::delete('/delete/{id}', 'delete');  // Método 'delete' con parámetro UUID
         Route::post('/restore/{uuid}', 'restore');  // Método 'restore' con parámetro UUID
         Route::get('/status_pay/{uuid}', 'statusPay');  // Método 'status_pay' con parámetro UUID
         Route::post('/pay_month', 'payMonth');  // Método 'payMonth' en UserController para registrar el pago del usuario
-        Route::get('/test_send_w/{type}/{uuid}', 'sendW');  // Método 'create' en UserController
+        Route::get('/send_alet_discord/{subject}/{uuid}', 'sendAletDiscord');  // Método 'create' en UserController
+        Route::get('/status_pay_user', 'statusPayUser');  // Método 'status_pay_user' en UserController
+        Route::post('/login', 'login');
         
     });
 });

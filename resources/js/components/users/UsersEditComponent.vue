@@ -4,7 +4,7 @@
             <div class="card">
                 <div class="card-body">
                     <h5 class="card-title fw-semibold mb-4">Editar Usuario</h5>
-                    <div class="card">
+                    <div class="card"> 
                         <div class="card-body">
                             <form @submit.prevent="submitForm">
                                 <!-- Campo para el email -->
@@ -87,6 +87,43 @@
                                     <input type="text" v-model="formData.internet_service.price" class="form-control" id="price" placeholder="Introduce el precio" />
                                 </div>
 
+                                <div class="mb-3">
+                                    <div class="btn-group" data-bs-toggle="buttons">
+                                        <label class="btn" :class="{ active: formData.internet_service.type === 'fibra' }">
+                                            <div class="form-check">
+                                                <input type="radio" id="customRadio4" name="customRadio" class="form-check-input" value="fibra" v-model="formData.internet_service.type">
+                                                <label class="form-check-label" for="customRadio4">
+                                                    <span class="d-block d-md-none">1</span>
+                                                    <span class="d-none d-md-block">Fibra óptica</span>
+                                                </label>
+                                            </div>
+                                        </label>
+
+                                        <label class="btn" :class="{ active: formData.internet_service.type === 'antena' }">
+                                            <div class="form-check">
+                                                <input type="radio" id="customRadio6" name="customRadio" class="form-check-input" value="antena" v-model="formData.internet_service.type">
+                                                <label class="form-check-label" for="customRadio6">
+                                                    <span class="d-block d-md-none">3</span>
+                                                    <span class="d-none d-md-block">Antena</span>
+                                                </label>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- Campo PON S/N (solo si selecciona fibra óptica) -->
+                                <div class="mb-3" v-if="formData.internet_service.type === 'fibra'">
+                                    <label for="sn" class="form-label">PON S/N</label>
+                                    <input type="text" v-model="formData.internet_service.sn" class="form-control" id="sn" placeholder="Introduce el PON S/N" />
+                                </div>
+
+                                <!-- Campo IP (solo si selecciona antena) -->
+                                <div class="mb-3" v-if="formData.internet_service.type === 'antena'">
+                                    <label for="ip" class="form-label">Dirección IP</label>
+                                    <input type="text" v-model="formData.internet_service.ip" class="form-control" id="ip" placeholder="Introduce la dirección IP" />
+                                </div>
+
+
                                 <!-- Relación entre suscripción y servicios -->
                                 <!-- <div class="mb-3">
                                     <label for="service_select" class="form-label">Selecciona un Servicio</label>
@@ -138,14 +175,17 @@ export default {
                     service_name: "",
                     speed: "",
                     price: "",
+                    type: 'fibra', // valor por defecto
+                    sn: "",
+                    ip: "",
                 },
                 subscription_internet_service: {
                     service_id: "",
                 },
             },
             plansData: {
-                basic: { speed: "5", price: "279" },
-                advanced: { speed: "10", price: "389" },
+                basic: { speed: "5", price: "249" },
+                advanced: { speed: "10", price: "349" },
                 premium: { speed: "20", price: "499" },
             },
             roles: [],
@@ -208,12 +248,15 @@ export default {
                                 service_name: res.data.internetService.service_name,
                                 speed: res.data.internetService.speed,
                                 price: res.data.internetService.price,
+                                type: res.data.internetService.type,
+                                sn: res.data.internetService.sn,
+                                ip: res.data.internetService.ip,
                             },
                             subscription_internet_service: {
                                 service_id: "",
                             },
                         };
-                        this.formData.subscription.start_date = moment().format("YYYY-MM-DD");
+                        /* this.formData.subscription.start_date = moment().format("YYYY-MM-DD"); */
                     }else{
                         this.formData = {
                             email: res.data.user.email,
@@ -231,12 +274,14 @@ export default {
                                 service_name: "",
                                 speed: "",
                                 price: "",
+                                sn: "",
+                                ip: "",
                             },
                             subscription_internet_service: {
                                 service_id: "",
                             },
                         };
-                        this.formData.subscription.start_date = moment().format("YYYY-MM-DD");
+                        /* this.formData.subscription.start_date = moment().format("YYYY-MM-DD"); */
                     }
 				}
 			}).catch((error) => {
@@ -277,6 +322,14 @@ export default {
             formData.append('service_name', this.formData.internet_service.service_name);
             formData.append('speed', this.formData.internet_service.speed);
             formData.append('price', this.formData.internet_service.price);
+            formData.append('type', this.formData.internet_service.type);
+            if(this.formData.internet_service.type == 'fibra'){
+                this.formData.internet_service.ip = '';
+            }else if(this.formData.internet_service.type == 'antena'){  
+                this.formData.internet_service.sn = '';
+            }
+            formData.append('sn', this.formData.internet_service.sn);
+            formData.append('ip', this.formData.internet_service.ip);
 
             // Relación suscripción-servicio
             formData.append('service_id', this.formData.subscription_internet_service.service_id);

@@ -83,7 +83,7 @@
                                 <div class="card card-body">
                                 <span class="side-stick"></span>
                                 <h6 class="note-title text-truncate w-75 mb-0">
-                                    Pago realizado
+                                    Pago
                                 </h6>
                                 <p class="note-date fs-2">{{ formatDate(payment.payment_date) }}</p>
                                 <div class="note-content">

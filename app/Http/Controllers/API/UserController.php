@@ -17,6 +17,7 @@ use App\Models\SubscriptionPayment;
 
 use App\Services\WhatsAppService;
 
+use GuzzleHttp\Client;
 use Carbon\Carbon;
 
 class UserController extends Controller
@@ -172,7 +173,7 @@ class UserController extends Controller
                 return $query->whereHas('role', function($roleQuery) use ($role) {
                     $roleQuery->where('id', $role);
                 });
-            })->paginate(20);
+            })->paginate(100);
 
             return response()->json([
                 'status'  => true,
@@ -227,7 +228,7 @@ class UserController extends Controller
             } */
 
 
-            $this->sendW('new_user', $user->uuid, $dates = null);
+            /* $this->sendW('new_user', $user->uuid, $dates = null); */
                 
 
             /* $params = array(
@@ -261,6 +262,7 @@ class UserController extends Controller
             $user = User::whereUuid($uuid)->first();
             $subscription = Subscription::where('user_id',$user->id)->first();
             $internetService = InternetService::where('user_id',$user->id)->first();
+            /* dd($internetService); */
             return response()->json(array(
                 'status'  => true,
                 'message' => null,
@@ -293,6 +295,8 @@ class UserController extends Controller
             'service_name' => 'nullable|string|max:255',
             'speed' => 'nullable|integer|min:1',
             'price' => 'nullable|numeric|min:0',
+            'sn' => 'nullable|string|max:255',
+            'ip' => 'nullable|string|max:255',
             'service_id' => 'nullable|exists:internet_services,id',
         ]);
 
@@ -357,12 +361,15 @@ class UserController extends Controller
                     if($userinterserv){
                         InternetService::whereId($userinterserv->id)->update(['deleted_at' => Carbon::now()]);
                     }
-                    
+
                     $internetService = InternetService::updateOrCreate([
                         'user_id' => $user->id,
                         'service_name' => $request->service_name,
                         'speed' => $request->speed,
                         'price' => $request->price,
+                        'type' => $request->type,
+                        'sn' => $request->sn,
+                        'ip' => $request->ip,
                     ]);
                 } elseif ($request->service_id) {
                     $internetService = InternetService::find($request->service_id);
@@ -377,33 +384,53 @@ class UserController extends Controller
                 }
             }
 
-            if($subscription){
-                $hasPaidThisMonth = SubscriptionPayment::whereHas('subscription', function ($q) use ($user) {
-                    $q->where('user_id', $user->id);
-                })
-                ->where('payment_date', now()->copy()->day(15)->toDateString())
-                ->where('status', 'pending')
-                ->exists();
-                if(!$hasPaidThisMonth){
-                    $today = now();
-                    $nextPaymentDate = $today->day <= 15
-                        ? $today->copy()->day(15)
-                        : $today->copy()->addMonth()->day(15);
+            /* if ($subscription) {
+                $today = now();
+                $nextPaymentDate = $today->day <= 15
+                    ? $today->copy()->day(15)
+                    : $today->copy()->addMonth()->day(15);
 
+                $exists = SubscriptionPayment::where('subscription_id', $subscription->id)
+                    ->whereDate('payment_date', $nextPaymentDate->toDateString())
+                    ->where('status', 'pending')
+                    ->exists();
+
+                if (! $exists) {
                     SubscriptionPayment::create([
-                        'subscription_id'       => $subscription->id,
-                        'payment_date'          => $nextPaymentDate,
-                        'amount'                => $request->price, // o desde el plan
-                        'payment_method'        => 'efectivo',
-                        'status'                => 'pending',
+                        'subscription_id' => $subscription->id,
+                        'payment_date'    => $nextPaymentDate->toDateString(), // guarda solo la fecha
+                        'amount'          => $request->price,
+                        'payment_method'  => 'efectivo',
+                        'status'          => 'pending',
                     ]);
                 }
-                
+            } */
+
+            if ($subscription) {
+                $today = now();
+                $nextPaymentDate = $today->day <= 15
+                    ? $today->copy()->day(15)
+                    : $today->copy()->addMonth()->day(15);
+
+                $exists = SubscriptionPayment::where('subscription_id', $subscription->id)
+                    ->whereDate('payment_date', $nextPaymentDate->toDateString())
+                    ->where('status', 'pending')
+                    ->exists();
+
+                if (! $exists) {
+                    SubscriptionPayment::create([
+                        'subscription_id' => $subscription->id,
+                        'payment_date'    => $nextPaymentDate->toDateString(), // guarda solo la fecha
+                        'amount'          => $request->price,
+                        'payment_method'  => 'efectivo',
+                        'status'          => 'pending',
+                    ]);
+                }
             }
 
             $dates = $internetService;
 
-            $this->sendW('update_plan', $user->uuid, $dates);
+            /* $this->sendW('update_plan', $user->uuid, $dates); */
 
             // Confirmar la transacción
             DB::commit();
@@ -578,4 +605,122 @@ class UserController extends Controller
             ]);
         }
     }
+
+    public function sendAletDiscord($subject, $uuid)
+    {
+        $user = User::where('uuid', $uuid)->first();
+
+        $domain = 'skylink.infinityfreeapp.com';
+        
+        if($subject == 'new_user'){
+            $subject = 'Nuevo usuario registrado en plataforma';
+            $message = 'La cuenta de ' . $user->firstname . ' ' . $user->lastname . ' se genero de manera correcta.';
+        }else{
+            $subject = 'Nuevo usuario registrado en plataforma';
+            $message = 'La cuenta se genero de manera correcta.';
+        }
+        
+        $url = config('app.urldiscord');
+
+        $client = new Client();
+        $body = [
+            'content' => $subject,
+            'embeds' => [
+                [
+                    'title' => $subject,
+                    'url' => "https://{$domain}",
+                    'color' => 1179648,
+                    'thumbnail' => [
+                        'url' => 'https://skylink.infinityfreeapp.com/assets/images/logos/skylink.png'
+                    ],
+                    'image' => [
+                        'url' => 'https://skylink.infinityfreeapp.com/assets/images/logos/skylink.png'
+                    ],
+                    'fields' => [
+                        [
+                            'name' => '',
+                            'value' => $message
+                        ],
+                    ]
+                ]
+            ]
+        ];
+
+        // Envía la solicitud POST al webhook de Discord
+        $response = $client->post($url, [
+            'json' => $body
+        ]);
+    }
+
+    public function statusPayUser(Request $request)
+    {
+        $searchv = $request->get('searchv', false);
+        $role = $request->get('role', false);
+
+        try {
+            $users = User::with([
+                'internetService:id,user_id,type,sn,ip'
+            ])
+            ->with(['lastPayment' => function ($query) {
+                $query->select('subscription_payments.id', 'subscription_payments.subscription_id', 'subscription_payments.amount', 'subscription_payments.status', 'subscriptions.user_id')
+                    ->latest('subscription_payments.payment_date');
+            }])
+            ->when($searchv, function($query) use ($searchv) {
+                $names = explode(' ', $searchv, 2);
+
+                if (count($names) === 2) {
+                    return $query->where(function($query) use ($names) {
+                        $query->where('firstname', 'LIKE', "%{$names[0]}%")
+                            ->where('lastname', 'LIKE', "%{$names[1]}%");
+                    });
+                } else {
+                    return $query->where(function($query) use ($searchv) {
+                        $query->where('firstname', 'LIKE', "%{$searchv}%")
+                            ->orWhere('lastname', 'LIKE', "%{$searchv}%")
+                            ->orWhere('email', 'LIKE', "%{$searchv}%")
+                            ->orWhere('phone', 'LIKE', "%{$searchv}%");
+                    });
+                }
+            })
+            ->whereHas('role', function($query) {
+                $query->where('id', 3);
+            })
+            ->paginate(100);
+
+            return response()->json([
+                'status'  => true,
+                'message' => null,
+                'users'   => $users
+            ]);
+
+        } catch (Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => $e->getMessage()
+            ]);
+        }
+    }
+
+    public function login(Request $request)
+    {
+        // Obtener las credenciales
+        $credentials = $request->only('email', 'password');
+
+        // Buscar el operador por teléfono y cargar el tipo de grúa asociado
+        $user = User::where('email', $credentials['email'])->first();
+        // Verificar si se encontró el operador y si la contraseña es correcta
+        if ($user && Hash::check($credentials['password'], $user->password)) {
+
+            // Responder con los datos del operador y la descripción del tipo de grúa
+            return response()->json([
+                'message' => 'Login successful',
+                'user' => $user,
+            ]);
+        }
+
+        // Si las credenciales no son válidas
+        return response()->json(['message' => 'Invalid credentials'], 401);
+    }
+
+    /* $this->sendW('update_plan', $user->uuid, $dates); */
 }

@@ -4,7 +4,7 @@
 <!-- CSRF Token -->
 <meta name="csrf-token" content="{{ csrf_token() }}">
 
-<title>{{ config('app.name', 'Laravel') }}</title>
+<title>SKYLINK</title>
 
 <!-- Fonts -->
 <link rel="dns-prefetch" href="//fonts.bunny.net">
@@ -13,7 +13,9 @@
 <!-- Scripts -->
 <link rel="shortcut icon" type="image/png" href="/assets/images/logos/favicon.png" />
 <link rel="stylesheet" href="/assets/css/styles.min.css" />
-@vite(['resources/sass/app.scss', 'resources/js/app.js'])
+<!-- s -->
+<link rel="stylesheet" href="/assets/libs/owl.carousel/dist/assets/owl.carousel.min.css">
+@vite(['resources/js/app.js', 'resources/js/app.js'])
 
     
 

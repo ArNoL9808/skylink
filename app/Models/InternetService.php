@@ -13,7 +13,7 @@ class InternetService extends Model
     /**
      * Campos permitidos para la asignación masiva.
      */
-    protected $fillable = ['user_id','service_name', 'speed', 'price', 'deleted_at'];
+    protected $fillable = ['user_id','service_name', 'speed', 'price', 'type', 'sn', 'ip', 'deleted_at'];
 
     /**
      * Relación con el modelo Subscription.

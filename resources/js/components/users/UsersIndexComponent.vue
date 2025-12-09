@@ -44,11 +44,11 @@
                                         </td>
                                         <td class="text-center">
                                             <div class="d-flex justify-content-center align-items-center gap-2">
-                                                <a class="btn btn-light btn-sm" :href="'/users/edit/' + user.uuid">
+                                                <a class="btn btn-light" :href="'/users/edit/' + user.uuid">
                                                     <i class="ti ti-pencil"></i>
                                                 </a>
-                                                <a v-if="user.role_id == 3" class="btn btn-light btn-sm" :href="'/users/show/' + user.uuid">
-                                                    <i class="ti ti-settings"></i>
+                                                <a v-if="user.role_id == 3" class="btn btn-light" :href="'/users/show/' + user.uuid">
+                                                    <i class="ti ti-credit-card"></i>
                                                 </a>
                                                 <div class="form-check form-switch">
                                                     <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefault" :checked="user.deleted_at === null" @change="toggleDelete(user.id, inx)">

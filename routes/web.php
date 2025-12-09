@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
 
 use App\Http\Middleware\Auth as AuthMiddleware;
+use App\Http\Middleware\Admin as AdminMiddleware;
 
 /* Route::get('/', function () {
     return view('welcome');
@@ -12,14 +13,14 @@ use App\Http\Middleware\Auth as AuthMiddleware;
 Auth::routes();
 
 Route::middleware(AuthMiddleware::class)->group(function () {
-
-
     Route::get('/', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
     Route::prefix('users')->group(function () {
         Route::controller(UserController::class)->group(function () {
-            Route::get('/index', 'index');
-            Route::get('/create', 'create');
-            Route::get('/edit/{uuid}', 'edit');
+            Route::middleware(AdminMiddleware::class)->group(function () {
+                Route::get('/index', 'index');
+                Route::get('/create', 'create');
+                Route::get('/edit/{uuid}', 'edit');
+            });
             Route::get('/show/{uuid}', 'show');
         });
     });

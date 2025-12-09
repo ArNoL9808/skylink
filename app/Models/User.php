@@ -73,4 +73,29 @@ class User extends Authenticatable
     {
         return $this->hasOne(Subscription::class);
     }
+
+    public function internetService()
+    {
+        return $this->hasOne(InternetService::class, 'user_id', 'id');
+    }
+
+    public function lastPayment()
+    {
+        return $this->hasOneThrough(
+            SubscriptionPayment::class,
+            Subscription::class,
+            'user_id',          // clave foránea en subscriptions
+            'subscription_id',  // clave foránea en subscription_payments
+            'id',               // clave local en users
+            'id'                // clave local en subscriptions
+        )
+        ->select(
+            'subscription_payments.id',
+            'subscription_payments.subscription_id',
+            'subscription_payments.amount',
+            'subscription_payments.status',
+            'subscriptions.user_id as laravel_through_key'
+        )
+        ->latest('subscription_payments.payment_date');
+    }
 }
