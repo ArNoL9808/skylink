@@ -61,7 +61,7 @@
                                         <p><strong>Total a pagar: ${{ totalToPay }}</strong></p>
                                     </div>
 
-                                    <button style="float: right;" class="btn btn-success" @click="payMonth">Pagar</button>
+                                    <button v-if="admin_role == 1" style="float: right;" class="btn btn-success" @click="payMonth">Pagar</button>
                                 </div>
                             </div>
 
@@ -120,6 +120,10 @@ export default {
     name: "UsersShowComponent",
     props: {
         uuid: {
+            type: String,
+            required: true,
+        },
+        admin_role: {
             type: String,
             required: true,
         },

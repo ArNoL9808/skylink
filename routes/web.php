@@ -33,12 +33,18 @@ Route::get('/clear-cache', function () {
     return response()->json(['status' => 'success', 'message' => 'Cache limpiada correctamente']);
 });
 
-Route::get('/cron/new-pays', function () {
-    Artisan::call('payments:generate-pending');
-    return 'Notificaciones ejecutadas';
-});
+// routes/web.php → al final del archivo (fuera del grupo middleware web)
+Route::get('/cron/run-scheduler', function () {
+    // Forma más rápida y que NUNCA da 502 en InfinityFree
+    $exitCode = \Artisan::call('schedule:run');
 
-Route::get('/cron/pending-pays', function () {
-    Artisan::call('app:send-notification-pay');
-    return 'Notificaciones ejecutadas';
+    // Log para que veas siempre que se ejecutó
+    \Log::info('Cron externo ejecutado - schedule:run', [
+        'time' => now(),
+        'exit_code' => $exitCode,
+        'output' => \Artisan::output()
+    ]);
+
+    // Respuesta inmediata y ligera
+    return 'OK ' . now()->format('Y-m-d H:i:s');
 });

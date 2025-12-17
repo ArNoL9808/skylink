@@ -111,7 +111,8 @@ class UserController extends Controller
             'title_page' => "Cliente",
             'breadscrumb' => $breadscrumb,
             /* 'get_functions_access_name' => $get_functions_access_name, */
-            'uuid' => $uuid
+            'uuid' => $uuid,
+            'admin_role' => $user->role_id
         ]);
     }
 }
